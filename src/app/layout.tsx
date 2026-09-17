@@ -35,6 +35,9 @@ export const metadata: Metadata = {
     creator: '@titbeattech',
     images: ['/tbt-logo.png'],
   },
+  verification: {
+    google: 'GGDTFibJWJIzt8yn_m8hPFPR2zO4cjcxsL_uCC7t6F4',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
