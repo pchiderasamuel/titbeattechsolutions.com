@@ -14,7 +14,7 @@ export default function AnnouncementBar() {
       fontWeight: 600,
       boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
     }}>
-      🎉 Early Access: Join the Founding Members list before October 2nd for a special discount!
+      🎉 Early Access: Join the Founding Members list before October 31st for a special discount!
     </div>
   );
 }
