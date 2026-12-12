@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import AnnouncementBar from '@/components/AnnouncementBar';
+import SeasonalEffect from '@/components/SeasonalEffect';
 import { Analytics } from '@vercel/analytics/react';
 import CanonicalTag from '@/components/CanonicalTag';
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s | Titbeat SchoolPro',
   },
   description:
-    'Cloud-based school management SaaS for Nigerian K-12 schools. Manage students, fees, timetables and staff from one dashboard. Start your free trial today.',
+    'Cloud-based school management SaaS for Nigerian K-12 schools. Manage students, fees, timetables and staff from one dashboard. Get started today.',
   keywords: ['school management Nigeria', 'K-12 software', 'school management system', 'TitbeatTech', 'edtech Nigeria', 'school portal', 'Titbeat SchoolPro'],
   authors: [{ name: 'TitbeatTech Solutions' }],
   creator: 'TitbeatTech Solutions',
@@ -33,7 +34,6 @@ export const metadata: Metadata = {
     title: 'Titbeat SchoolPro — Run Your School Smarter',
     description:
       'Cloud-based school management SaaS for Nigerian K-12 schools. Manage fees, students, and staff effortlessly.',
-    creator: '@titbeattech',
     images: ['/tbt-logo.png'],
   },
   verification: {
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     },
     "offers": {
       "@type": "Offer",
-      "price": "0",
+      "price": "60000",
       "priceCurrency": "NGN"
     }
   };
@@ -72,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         <AnnouncementBar />
+        <SeasonalEffect />
         {children}
         <Analytics />
       </body>

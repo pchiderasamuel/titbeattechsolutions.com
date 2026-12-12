@@ -27,8 +27,16 @@ export const ANNUAL_PLAN_CODES: Record<string, string> = {
 
 /** Map Paystack plan codes back to tier names — used in subscription.create webhook. */
 export const PLAN_CODE_TO_TIER: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(PLAN_CODES).map(([tier, code]) => [code, tier])),
-  ...Object.fromEntries(Object.entries(ANNUAL_PLAN_CODES).map(([tier, code]) => [code, tier]))
+  ...Object.fromEntries(
+    Object.entries(PLAN_CODES)
+      .filter(([, code]) => Boolean(code))
+      .map(([tier, code]) => [code, tier])
+  ),
+  ...Object.fromEntries(
+    Object.entries(ANNUAL_PLAN_CODES)
+      .filter(([, code]) => Boolean(code))
+      .map(([tier, code]) => [code, tier])
+  ),
 };
 
 function paystackHeaders() {
@@ -57,7 +65,7 @@ export async function initializeTransaction(params: {
     plan: params.planCode,
     callback_url: params.callbackUrl,
     metadata: {
-      cancel_action: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://titbeattechsolutions.app'}/`,
+      cancel_action: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://titbeattech.com'}/`,
       ...params.metadata,
     },
   };
@@ -91,7 +99,12 @@ export function verifyWebhookSignature(rawBody: string, signature: string): bool
     .createHmac('sha512', getSecretKey())
     .update(rawBody)
     .digest('hex');
-  return hash === signature;
+  const hashBuf = Buffer.from(hash, 'utf8');
+  const sigBuf = Buffer.from(signature, 'utf8');
+  if (hashBuf.length !== sigBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(hashBuf, sigBuf);
 }
 
 /** ─────────────────────────────────────────────────────────────────
@@ -115,7 +128,7 @@ export async function disableSubscription(subscriptionCode: string, emailToken: 
  *  getSubscription
  *  Fetch a subscription by its Paystack subscription code.
  * ───────────────────────────────────────────────────────────────── */
-export async function getSubscription(subscriptionCode: string): Promise<any> {
+export async function getSubscription(subscriptionCode: string): Promise<Record<string, unknown>> {
   const res = await fetch(`${PAYSTACK_BASE}/subscription/${subscriptionCode}`, {
     headers: paystackHeaders(),
   });

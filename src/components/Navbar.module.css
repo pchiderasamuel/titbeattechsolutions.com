@@ -21,13 +21,15 @@
 .hamburger.open span:nth-child(2){opacity:0}
 .hamburger.open span:nth-child(3){transform:rotate(-45deg)}
 @media(max-width:768px){
-  .nav{padding:0.85rem 1.25rem}
-  .scrolled{padding:0.65rem 1.25rem}
+  .nav{padding:0.75rem 1rem;background:rgba(255,255,255,0.97)}
+  .scrolled{padding:0.65rem 1rem;background:#ffffff;backdrop-filter:none}
+  .inner{gap:0.75rem}
+  .logo{min-width:0}
   .desktopCta{display:none}
   .mobileCta{display:flex;flex-direction:column;gap:0.75rem;margin-top:0.5rem;border-top:1px solid var(--border);padding-top:1.25rem;width:100%}
-  .mobileCta button{width:100%;text-align:center;justify-content:center}
-  .links{position:absolute;top:100%;left:0;right:0;background:rgba(255,255,255,0.96);backdrop-filter:blur(20px);padding:1.5rem;gap:1.25rem;border-bottom:1px solid var(--border);flex-direction:column;opacity:0;pointer-events:none;transform:translateY(-10px);transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);box-shadow:0 20px 40px rgba(0,0,0,0.1);align-items:stretch}
+  .mobileCta button{width:100%;min-height:44px;text-align:center;justify-content:center}
+  .links{position:absolute;top:100%;left:0;right:0;background:#ffffff;backdrop-filter:none;padding:1.25rem;gap:0.75rem;border-bottom:1px solid var(--border);flex-direction:column;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity 0.2s,transform 0.2s;box-shadow:0 12px 24px rgba(15,23,42,0.1);align-items:stretch}
   .links.active{opacity:1;pointer-events:auto;transform:translateY(0)}
-  .links a{display:block;padding:0.6rem 1rem}
-  .hamburger{display:flex}
+  .links a{display:block;padding:0.75rem 1rem;min-height:44px}
+  .hamburger{display:flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
 }

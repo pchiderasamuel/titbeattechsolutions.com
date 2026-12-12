@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
@@ -74,11 +75,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'School record not found' }, { status: 404 });
     }
 
-    // ── Generate a fresh temp password ──────────────────────────
+    // ── Generate a fresh cryptographically secure temp password ──
     const chars   = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!$%';
     const tempPwd = Array.from(
       { length: 12 },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      () => chars[crypto.randomInt(chars.length)]
     ).join('');
 
     // ── Update the Supabase Auth user ───────────────────────────

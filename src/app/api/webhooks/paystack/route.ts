@@ -10,6 +10,40 @@ import {
   handleInvoicePaymentFailed,
 } from '@/services/provisioningService';
 
+interface PaystackWebhookData {
+  id?: string | number;
+  status?: string;
+  subscription_code?: string;
+  customer_email?: string;
+  metadata?: {
+    school_name?: string;
+    admin_name?: string;
+    admin_email?: string;
+    plan_tier?: string;
+    country?: string;
+    state?: string;
+    lga?: string;
+    address?: string;
+  };
+  customer?: {
+    email?: string;
+    customer_code?: string;
+    metadata?: {
+      school_name?: string;
+      admin_name?: string;
+    };
+  };
+  plan?: {
+    plan_code?: string;
+  };
+}
+
+interface PaystackWebhookEvent {
+  id?: string | number;
+  event?: string;
+  data?: PaystackWebhookData;
+}
+
 /**
  * POST /api/webhooks/paystack
  *
@@ -54,7 +88,7 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 3. Parse event ──────────────────────────────────────────────
-  let event: any;
+  let event: PaystackWebhookEvent;
   try {
     event = JSON.parse(rawBody);
   } catch {
@@ -77,14 +111,14 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 5. Respond to Paystack immediately (< 5 s requirement) ──────
-  // We return 200 here. If processing fails, Paystack will retry.
-  // We run processEvent() as a fire-and-forget after responding.
-  // In Next.js, we use `after()` from 'next/server' to ensure the runtime
-  // stays alive until the work completes, without blocking the HTTP response.
-  
+  // We return 200 immediately and run processEvent() inside Next.js `after()`
+  // so the runtime stays alive until processing finishes. Any provisioning or
+  // email failures are logged to Supabase for the retry-failures cron job.
+  const eventData = event.data ?? {};
+
   after(async () => {
     try {
-      await processEvent(eventType, event.data);
+      await processEvent(eventType, eventData);
       await markEventProcessed(eventId, eventType);
     } catch (err) {
       console.error(`[webhook] Error processing ${eventId} (${eventType}):`, err);
@@ -97,7 +131,7 @@ export async function POST(req: NextRequest) {
 // ─────────────────────────────────────────────────────────────────
 //  Event dispatcher
 // ─────────────────────────────────────────────────────────────────
-async function processEvent(eventType: string, data: any): Promise<void> {
+async function processEvent(eventType: string, data: PaystackWebhookData): Promise<void> {
   console.log(`[webhook] Processing: ${eventType}`);
 
   switch (eventType) {
@@ -110,7 +144,7 @@ async function processEvent(eventType: string, data: any): Promise<void> {
 
       const meta         = data.metadata || {};
       const schoolName   = meta.school_name   || data.customer?.metadata?.school_name;
-      const adminName    = meta.admin_name    || data.customer?.metadata?.admin_name;
+      const adminName    = meta.admin_name    || data.customer?.metadata?.admin_name || 'Admin';
       const adminEmail   = meta.admin_email   || data.customer?.email || data.customer_email;
       const planTier     = meta.plan_tier     || 'starter';
       const country      = meta.country       || '';

@@ -1,0 +1,49 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 40;
+}
+
+.particle {
+  position: absolute;
+  top: -10%;
+  left: var(--x);
+  font-size: var(--size);
+  color: var(--color);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: seasonalFall var(--dur) linear var(--delay) infinite;
+  user-select: none;
+}
+
+@keyframes seasonalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--opacity);
+  }
+  85% {
+    opacity: var(--opacity);
+  }
+  100% {
+    transform: translate3d(var(--drift), 112vh, 0) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+/* Keep budget/low-end Android phones ultra-smooth by rendering fewer particles on mobile */
+@media (max-width: 768px) {
+  .desktopOnly {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

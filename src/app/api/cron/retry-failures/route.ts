@@ -1,8 +1,11 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { provisionSchool } from '@/services/provisioningService';
 import { sendWelcomeEmail, sendPaymentFailedEmail } from '@/lib/email';
 import { env } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/cron/retry-failures
@@ -14,9 +17,12 @@ import { env } from '@/lib/env';
  */
 export async function GET(req: NextRequest) {
   // ── 1. Cron Authorization ────────────────────────────────────────
+  // When CRON_SECRET is configured, require a matching Bearer token (Vercel sends
+  // this automatically for cron jobs) instead of trusting a spoofable header.
   const isVercelCron = req.headers.get('x-vercel-cron') === '1';
   const authHeader   = req.headers.get('authorization') || '';
-  const isAuthorized = isVercelCron || (env.CRON_SECRET && authHeader === `Bearer ${env.CRON_SECRET}`) || env.NODE_ENV === 'development';
+  const isAuthorized = env.NODE_ENV === 'development'
+    || (env.CRON_SECRET ? authHeader === `Bearer ${env.CRON_SECRET}` : isVercelCron);
 
   if (!isAuthorized) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -28,6 +34,8 @@ export async function GET(req: NextRequest) {
     emailsRetried: 0,
     emailsSuccess: 0,
     idempotencyPruned: false,
+    pendingVerifications: 0,
+    overdueVerifications: 0,
     errors: [] as string[],
   };
 
@@ -87,11 +95,18 @@ export async function GET(req: NextRequest) {
         if (user && school) {
           let sent = false;
           if (fail.failure_type === 'welcome') {
-            // Generate fresh temp password and update auth user
+            // Generate cryptographically secure temp password and update auth user
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!$%';
-            const tempPwd = Array.from({ length: 12 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-            
-            await supabaseAdmin.auth.admin.updateUserById(user.id, { password: tempPwd });
+            const tempPwd = Array.from({ length: 12 }, () => chars[crypto.randomInt(chars.length)]).join('');
+
+            const { error: authUpdateErr } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password: tempPwd });
+            if (authUpdateErr) {
+              results.errors.push(
+                `Auth password update failed for ${fail.admin_email} (user may live in external product auth): ${authUpdateErr.message}`
+              );
+              continue;
+            }
+
             sent = await sendWelcomeEmail({
               to: fail.admin_email,
               adminName: user.admin_name,
@@ -129,11 +144,31 @@ export async function GET(req: NextRequest) {
       results.idempotencyPruned = true;
     }
 
-    return NextResponse.json({
-      status: 'success',
-      timestamp: new Date().toISOString(),
-      results,
-    });
+    // ── 5. Check Pending / Overdue School Verifications (>20h) ──────
+    const { data: pendingOrders, error: verErr } = await supabaseAdmin
+      .from('school_verification_orders')
+      .select('id, created_at')
+      .eq('status', 'pending_verification');
+
+    if (!verErr && pendingOrders) {
+      results.pendingVerifications = pendingOrders.length;
+      const twentyHoursAgo = Date.now() - 20 * 60 * 60 * 1000;
+      results.overdueVerifications = pendingOrders.filter(
+        (o) => new Date(o.created_at).getTime() < twentyHoursAgo
+      ).length;
+      if (results.overdueVerifications > 0) {
+        console.warn(`[cron] ${results.overdueVerifications} school verification order(s) waiting >20 hours.`);
+      }
+    }
+
+    return NextResponse.json(
+      {
+        status: results.errors.length > 0 ? 'partial' : 'success',
+        timestamp: new Date().toISOString(),
+        results,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
     console.error('[cron] Uncaught error in retry-failures:', err);
     return NextResponse.json({ error: 'Internal cron error', details: String(err) }, { status: 500 });

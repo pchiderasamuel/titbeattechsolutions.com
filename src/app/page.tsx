@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import CheckoutModal from '@/components/CheckoutModal';
+import { env } from '@/lib/env';
 import styles from './page.module.css';
 
 export default function HomePage() {
@@ -40,7 +42,7 @@ export default function HomePage() {
             </div>
 
             <div className={styles.heroBtns}>
-              <button className={styles.btnPrimary} onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>Start Free Trial</button>
+              <button type="button" className={styles.btnPrimary} onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>Get Started</button>
               <a href="#how-it-works" className={styles.btnOutline}>See How It Works</a>
             </div>
           </div>
@@ -59,7 +61,7 @@ export default function HomePage() {
               <h2 className={styles.loginTitle}>School Login</h2>
               <p className={styles.loginSubtitle}>Enter your school&apos;s unique access PIN to continue.</p>
 
-              <form onSubmit={(e) => { e.preventDefault(); document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }); }} className={styles.loginFormPreview}>
+              <form onSubmit={(e) => { e.preventDefault(); window.location.href = env.NEXT_PUBLIC_APP_URL; }} className={styles.loginFormPreview}>
                 <div className={styles.inputGroup}>
                   <label htmlFor="hero-school-code">School Code</label>
                   <input id="hero-school-code" name="schoolCode" type="text" placeholder="e.g. SC-123" readOnly defaultValue="SC-123" />
@@ -72,7 +74,7 @@ export default function HomePage() {
                   <span className={styles.fieldHint}>Issued by your provider on subscription.</span>
                 </div>
 
-                <button type="submit" className={styles.loginSubmitBtn}>Continue</button>
+                <button type="submit" className={styles.loginSubmitBtn}>Go to School Portal →</button>
               </form>
 
               <div className={styles.poweredBy}>
@@ -129,7 +131,7 @@ export default function HomePage() {
                   <span className={styles.dotGreen} />
                 </div>
                 <div className={styles.addressBar}>
-                  🔒 https://app.titbeattechsolutions.com/admin/dashboard
+                  🔒 https://titbeatschoolpro.titbeattech.com/admin/dashboard
                 </div>
                 <div className={styles.statusPill}>
                   <span className={styles.pulseDot} /> Live Sync
@@ -265,7 +267,7 @@ export default function HomePage() {
 
         {/* Existing Promo Banner Image Backup */}
         <div className={styles.promoBannerContainer} style={{ marginTop: '1.5rem' }}>
-          <img src="/promo-banner.png" alt="Cloud SaaS App for Modern School Administration" className={styles.promoBannerImage} />
+          <img src="/promo-banner.png" alt="Cloud SaaS App for Modern School Administration" className={styles.promoBannerImage} loading="lazy" decoding="async" />
         </div>
       </section>
 
@@ -321,20 +323,26 @@ export default function HomePage() {
           <p className={styles.sectionLabel}>Pricing</p>
           <h2 className={styles.sectionTitle}>Simple, Transparent Plans</h2>
           <p className={styles.sectionSub}>Billed per term — aligned to your school&apos;s fee collection cycle.</p>
-          <p className={styles.sectionSub}>💡 All prices in Nigerian Naira (₦) | No credit card required for free trial. T&C applies.</p>
+          <p className={styles.sectionSub}>💡 All prices in Nigerian Naira (₦) | First-term money-back guarantee. T&amp;C applies.</p>
           <div className={styles.toggleWrap}>
-            <span className={!isAnnual ? styles.activeToggle : ''}>Termly</span>
-            <button className={`${styles.toggleBtn} ${isAnnual ? styles.toggled : ''}`} onClick={() => setIsAnnual(!isAnnual)}>
+            <span className={!isAnnual ? styles.activeToggle : ''} style={{ cursor: 'pointer' }} onClick={() => setIsAnnual(false)}>Termly</span>
+            <button
+              type="button"
+              aria-label="Toggle annual billing"
+              aria-pressed={isAnnual}
+              className={`${styles.toggleBtn} ${isAnnual ? styles.toggled : ''}`}
+              onClick={() => setIsAnnual(!isAnnual)}
+            >
               <div className={styles.toggleKnob} />
             </button>
-            <span className={isAnnual ? styles.activeToggle : ''}>Pay annually (3 terms upfront) and save 10%</span>
+            <span className={isAnnual ? styles.activeToggle : ''} style={{ cursor: 'pointer' }} onClick={() => setIsAnnual(true)}>Pay annually (3 terms upfront) and save 10%</span>
           </div>
         </div>
         <div className={styles.pricingGrid}>
           {[
-            { id:'micro', name:'Micro', desc:'0–200 students (₦300/student)', basePrice:60000, listPrice:100000, features:['Up to 200 students','Unlimited staff accounts','Fee management','Capped SMS/email credits','Basic timetable','Email support'], popular:false },
-            { id:'starter', name:'Starter', desc:'201–500 students (₦300/student)', basePrice:150000, listPrice:250000, features:['Up to 500 students','Unlimited staff accounts','Fee management','Capped SMS/email credits','Full timetable','Email support'], popular:false },
-            { id:'growth',  name:'Growth',  desc:'501–1,000 students (₦300/student)', basePrice:300000, listPrice:500000, features:['Up to 1,000 students','Unlimited staff accounts','Fee management','Higher credit pool','Full timetable','Analytics dashboard','Priority support'], popular:true },
+            { id:'micro', name:'Micro', desc:'0–200 students (₦300/student)', basePrice:60000, listPrice:100000, features:['Up to 200 students','Unlimited staff accounts','Fee management','Capped SMS/email credits','Basic timetable','Basic analytics dashboard','Email support'], popular:false },
+            { id:'starter', name:'Starter', desc:'201–500 students (₦300/student)', basePrice:150000, listPrice:250000, features:['Up to 500 students','Unlimited staff accounts','Fee management','Capped SMS/email credits','Full timetable','Full analytics dashboard','Email support'], popular:false },
+            { id:'growth',  name:'Growth',  desc:'501–1,000 students (₦300/student)', basePrice:300000, listPrice:500000, features:['Up to 1,000 students','Unlimited staff accounts','Fee management','Higher credit pool','Full timetable','Full analytics dashboard','Priority support'], popular:true },
             { id:'enterprise', name:'Enterprise', desc:'1,001+ students (₦300/student)', basePrice:300000, listPrice:500000, features:['Unlimited students','Unlimited staff accounts','Custom credit pool','Multi-branch support','API integrations','Dedicated account manager','Dedicated SLA support'], popular:false, isCustom: true, plus: true },
           ].map(plan => {
             const currentPrice = isAnnual ? plan.basePrice * 3 * 0.9 : plan.basePrice;
@@ -372,9 +380,10 @@ export default function HomePage() {
                 {plan.features.map(f => <li key={f}>{f}</li>)}
               </ul>
               <button
+                type="button"
                 className={plan.popular ? styles.btnPrimary : styles.btnOutlinePlan}
                 onClick={() => setCheckoutPlan(plan.id)}>
-                Start Free Trial
+                {plan.isCustom ? 'Request Enterprise Verification' : 'Get Started'}
               </button>
             </div>
           )})}
@@ -408,7 +417,7 @@ export default function HomePage() {
               <tr><td>Fee management</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
               <tr><td>SMS/email notifications</td><td>Capped credits</td><td>Capped credits</td><td>Higher credit pool</td><td>Custom pool</td></tr>
               <tr><td>Timetable planner</td><td>Basic</td><td>Full</td><td>Full</td><td>Full</td></tr>
-              <tr><td>Analytics dashboard</td><td>✗</td><td>✗</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Analytics dashboard</td><td>Basic</td><td>Full</td><td>Full</td><td>Full</td></tr>
               <tr><td>Multi-branch support</td><td>✗</td><td>✗</td><td>✗</td><td>✓</td></tr>
               <tr><td>API integrations</td><td>✗</td><td>✗</td><td>✗</td><td>✓</td></tr>
               <tr><td>Dedicated account manager</td><td>✗</td><td>✗</td><td>✗</td><td>✓</td></tr>
@@ -468,7 +477,7 @@ export default function HomePage() {
             <p className={styles.sectionLabel}>About Us</p>
             <h2 className={styles.sectionTitle}>Built for Nigerian Schools, by Nigerians.</h2>
             <p className={styles.sectionSub}>Titbeat Techsolutions was born out of a simple observation: Nigerian school administrators and teachers spend too much time on paperwork, and not enough time on what truly matters—shaping the future of our children. <strong>Titbeat SchoolPro</strong> was built to change that — giving every Nigerian school access to enterprise-grade management tools at an affordable subscription.</p>
-            <button className={styles.btnPrimary} style={{ marginTop:'1.5rem' }} onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>Join Our Growing Community</button>
+            <button type="button" className={styles.btnPrimary} style={{ marginTop:'1.5rem' }} onClick={() => document.getElementById('community-socials')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Join Our Growing Community</button>
           </div>
           <div className={styles.aboutCards}>
             {[['🎯','Mission','Empower Nigerian Schools'],['🌍','Market','Nigerian K-12 Private Schools'],['📋','Compliance','NDPR Compliant'],['📱','Access','Mobile-First Design']].map(([icon,h,v]) => (
@@ -485,7 +494,7 @@ export default function HomePage() {
           <h2 className={styles.sectionTitle}>Frequently Asked Questions</h2>
         </div>
         <div className={styles.faqList}>
-          <FaqItem q="Do I need a credit card to start the free trial?" a="No credit card required. Sign up and get full access for 7 days free. Your data is never deleted when the trial ends — just choose a plan to continue. T&C applies."/>
+          <FaqItem q="How does billing and the money-back guarantee work?" a="Plans are billed per term (or annually for 3 terms upfront with a 10% discount). We also back every new school with a first-term money-back guarantee — if Titbeat SchoolPro isn't right for your school, we refund it. T&C applies."/>
           <FaqItem q="What payment methods are supported?" a="We accept card payments (Visa, Mastercard, Verve), bank transfers and USSD payments via Paystack — the most popular payment methods for Nigerian schools."/>
           <FaqItem q="Can I switch plans later?" a="Yes. You can upgrade or downgrade your plan at any time. Upgrades take effect immediately; downgrades apply from the next billing term."/>
           <FaqItem q="Is my school's data safe?" a="Absolutely. All data is encrypted with 256-bit SSL, stored securely, and we are fully NDPR compliant. We never share your data with third parties without consent."/>
@@ -502,8 +511,8 @@ export default function HomePage() {
         <h2>Let&apos;s Build the <span className={styles.ctaGradient}>Future of Education</span></h2>
         <p><strong>Titbeat SchoolPro</strong> — Empowering schools, one subscription at a time. <br/><span style={{ fontSize: '0.9em', opacity: 0.7 }}>A product by Titbeat Techsolutions</span></p>
         <div className={styles.ctaBtns}>
-          <button className={styles.btnPrimary} onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>Start Free Trial — No Card Needed (T&C applies)</button>
-          <button className={styles.btnOutline} onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>View Pricing</button>
+          <button type="button" className={styles.btnPrimary} onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>View Pricing &amp; Subscribe</button>
+          <button type="button" className={styles.btnOutline} onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>Talk to Sales</button>
         </div>
       </section>
 
@@ -511,15 +520,14 @@ export default function HomePage() {
       <footer className={styles.footer}>
         <div className={styles.footerMain}>
           <div className={styles.footerBrand}>
-            <a href="/" className={styles.footerLogo} style={{ textDecoration: 'none', color: '#fff' }}>
-              <img src="/tbt-logo.png" alt="TitbeatTech Solutions Logo" style={{ height: '40px', width: 'auto' }} />
-              <span style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>TITBEATTECH SOLUTIONS</span>
-            </a>
+            <Link href="/" className={styles.footerLogo} style={{ textDecoration: 'none', color: '#fff' }}>
+              <img src="/tbt-logo.png" alt="TitbeatTech Solutions Logo" style={{ height: '36px', width: 'auto', flexShrink: 0 }} loading="lazy" decoding="async" />
+              <span style={{ fontSize: 'clamp(0.95rem, 4vw, 1.2rem)', fontWeight: 900, letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>TITBEATTECH SOLUTIONS</span>
+            </Link>
             <p>Empowering Nigerian K-12 schools with a modern, cloud-based platform to streamline operations, fees, and communication.</p>
             <div className={styles.socials}>
               <a href="https://web.facebook.com/profile.php?id=61591661423267" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 320 512" fill="currentColor" width="18" height="18"><path d="M279.1 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.4 0 225.4 0c-73.22 0-121.1 44.38-121.1 124.7v70.62H22.89V288h81.39v224h100.2V288z"/></svg></a>
               <a href="https://www.linkedin.com/company/titbeattechsolutions/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 448 512" fill="currentColor" width="18" height="18"><path d="M100.3 448H7.4V148.9h92.9zM53.8 108.1C24.1 108.1 0 83.5 0 53.8a53.8 53.8 0 0 1 107.6 0c0 29.7-24.1 54.3-53.8 54.3zM447.9 448h-92.7V302.4c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7V448h-92.8V148.9h89.1v40.8h1.3c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3V448z"/></svg></a>
-              <a href="https://x.com/Titbeattech" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><svg viewBox="0 0 512 512" fill="currentColor" width="18" height="18"><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L273 181.1zM364.5 421.7h39.1L151.1 88h-42z"/></svg></a>
               <a href="https://www.tiktok.com/@titbeattechsolution" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 448 512" fill="currentColor" width="18" height="18"><path d="M448 209.9a210.1 210.1 0 0 1 -122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a74.6 74.6 0 1 0 52.2 71.2V0l88 0a121.2 121.2 0 0 0 1.9 22.2h0A122.2 122.2 0 0 0 381 102.4a121.4 121.4 0 0 0 67 20.1z"/></svg></a>
               <a href="https://www.youtube.com/@TitbeatTechSolutions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 576 512" fill="currentColor" width="18" height="18"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg></a>
               <a href="https://www.instagram.com/titbeattech/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 448 512" fill="currentColor" width="18" height="18"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
@@ -527,8 +535,8 @@ export default function HomePage() {
             </div>
           </div>
           <div className={styles.footerCol}><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#how-it-works">How it Works</a></div>
-          <div className={styles.footerCol}><h4>Company</h4><a href="#about">About Us</a><a href="#contact">Contact Sales</a><a href="mailto:titbeattechsolutions@gmail.com">Support</a><a href="mailto:titbeattechsolutions@gmail.com?subject=Partnership Inquiry">Partners & Affiliates</a><a href="mailto:titbeattechsolutions@gmail.com?subject=Careers Inquiry">Careers</a></div>
-          <div className={styles.footerCol}><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/ndpr-compliance">NDPR Compliance</a></div>
+          <div className={styles.footerCol}><h4>Company</h4><a href="#about">About Us</a><a href="#contact">Contact Sales</a><a href="mailto:titbeattechsolutions@gmail.com">Support</a><a href="mailto:titbeattechsolutions@gmail.com?subject=Partnership%20Inquiry">Partners &amp; Affiliates</a><a href="mailto:titbeattechsolutions@gmail.com?subject=Careers%20Inquiry">Careers</a></div>
+          <div className={styles.footerCol}><h4>Legal</h4><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/ndpr-compliance">NDPR Compliance</Link></div>
         </div>
         <div className={styles.footerBottom}>
           <p>&copy; {new Date().getFullYear()} Titbeat Techsolutions. All rights reserved.</p>
@@ -543,13 +551,13 @@ export default function HomePage() {
         </svg>
       </a>
 
-      <CheckoutModal plan={checkoutPlan} isAnnual={isAnnual} onClose={() => setCheckoutPlan(null)} />
+      <CheckoutModal key={checkoutPlan ?? 'closed'} plan={checkoutPlan} isAnnual={isAnnual} onClose={() => setCheckoutPlan(null)} />
     </>
   );
 }
 
 function ContactSection() {
-  const [topic, setTopic] = useState<string>('Free Trial Setup');
+  const [topic, setTopic] = useState<string>('School Onboarding');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -558,24 +566,18 @@ function ContactSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (channel === 'whatsapp') {
-      const text = `Hello TitbeatTechsolutions Support,\n\nI have an inquiry regarding: *${topic}*\n*Name/School:* ${name || 'Not provided'}\n*Email/Phone:* ${email || 'Not provided'}\n\n*Message:*\n${message || 'I would like to learn more about your K-12 school management software.'}`;
-      window.open(`https://wa.me/2349049524320?text=${encodeURIComponent(text)}`, '_blank');
+      const text = `Hello TitbeatTechsolutions Support,\n\nI have an inquiry regarding: *${topic}*\n*Name/School:* ${name.trim() || 'Not provided'}\n*Email/Phone:* ${email.trim() || 'Not provided'}\n\n*Message:*\n${message.trim() || 'I would like to learn more about your K-12 school management software.'}`;
+      window.open(`https://wa.me/2349049524320?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     } else {
-      const subject = `[${topic}] Inquiry from ${name || 'School Admin'}`;
-      const bodyText = `Hello TitbeatTechsolutions Support,\n\nI have an inquiry regarding: ${topic}\nName/School: ${name || 'Not provided'}\nEmail/Phone: ${email || 'Not provided'}\n\nMessage:\n${message || 'I would like to learn more about your K-12 school management software.'}`;
-      
+      const subject = `[${topic}] Inquiry from ${name.trim() || 'School Admin'}`;
+      const bodyText = `Hello TitbeatTechsolutions Support,\n\nI have an inquiry regarding: ${topic}\nName/School: ${name.trim() || 'Not provided'}\nEmail/Phone: ${email.trim() || 'Not provided'}\n\nMessage:\n${message.trim() || 'I would like to learn more about your K-12 school management software.'}`;
+
       const mailtoUrl = `mailto:titbeattechsolutions@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-      const a = document.createElement('a');
-      a.href = mailtoUrl;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      window.location.href = mailtoUrl;
     }
   };
 
-  const topics = ['Free Trial Setup', 'Custom Demo & Pricing', 'Technical Support', 'Billing Inquiry'];
+  const topics = ['School Onboarding', 'Custom Demo & Pricing', 'Technical Support', 'Billing Inquiry'];
 
   return (
     <section className={styles.contactSection} id="contact">
@@ -642,7 +644,7 @@ function ContactSection() {
             </div>
 
             {/* Socials Row */}
-            <div className={styles.socialsRow}>
+            <div id="community-socials" className={styles.socialsRow}>
               <span className={styles.socialsLabel}>Follow Our Community:</span>
               <a href="https://web.facebook.com/profile.php?id=61591661423267" target="_blank" rel="noopener noreferrer" className={styles.socialBadge}>
                 <svg viewBox="0 0 320 512" fill="currentColor" width="14" height="14">
@@ -712,6 +714,7 @@ function ContactSection() {
                 placeholder="e.g. Mr. Adebayo / Greenfield Academy Lagos"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                required
               />
             </div>
 
@@ -724,6 +727,7 @@ function ContactSection() {
                 placeholder="e.g. adebayo@greenfield.edu.ng or 08012345678"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
 
@@ -782,9 +786,9 @@ function ContactSection() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={styles.faqItem}>
-      <button className={styles.faqQ} onClick={() => setOpen(o => !o)}>
-        {q}<span>{open ? '−' : '+'}</span>
+    <div className={`${styles.faqItem} ${open ? styles.faqItemOpen : ''}`}>
+      <button type="button" aria-expanded={open} className={styles.faqQ} onClick={() => setOpen(o => !o)}>
+        {q}<span className={styles.faqToggleIcon} aria-hidden="true">+</span>
       </button>
       {open && <div className={styles.faqA}><p>{a}</p></div>}
     </div>

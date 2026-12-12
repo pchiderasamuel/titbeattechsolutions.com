@@ -4,9 +4,9 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   
   // App & Site URLs
-  NEXT_PUBLIC_SITE_URL: z.string().url().default('https://titbeattechsolutions.app'),
-  NEXT_PUBLIC_APP_URL: z.string().url().default('https://app.titbeattechsolutions.app'),
-  APP_URL: z.string().url().default('https://app.titbeattechsolutions.app'),
+  NEXT_PUBLIC_SITE_URL: z.string().url().default('https://titbeattech.com'),
+  NEXT_PUBLIC_APP_URL: z.string().url().default('https://titbeatschoolpro.titbeattech.com'),
+  APP_URL: z.string().url().default('https://titbeatschoolpro.titbeattech.com'),
 
   // Supabase (Server-side)
   SUPABASE_URL: z.string().url().optional(),
@@ -18,10 +18,14 @@ const envSchema = z.object({
   PAYSTACK_PLAN_STARTER: z.string().optional().default(''),
   PAYSTACK_PLAN_GROWTH: z.string().optional().default(''),
   PAYSTACK_PLAN_ENTERPRISE: z.string().optional().default(''),
+  PAYSTACK_PLAN_MICRO_ANNUAL: z.string().optional().default(''),
+  PAYSTACK_PLAN_STARTER_ANNUAL: z.string().optional().default(''),
+  PAYSTACK_PLAN_GROWTH_ANNUAL: z.string().optional().default(''),
+  PAYSTACK_PLAN_ENTERPRISE_ANNUAL: z.string().optional().default(''),
 
   // Email (Resend)
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default('TitbeatTech <noreply@titbeattechsolutions.app>'),
+  EMAIL_FROM: z.string().default('TitbeatTech <noreply@titbeattech.com>'),
 
   // Admin & Cron Keys
   ADMIN_API_KEY: z.string().optional(),
@@ -44,6 +48,10 @@ const _env = envSchema.safeParse({
   PAYSTACK_PLAN_STARTER: process.env.PAYSTACK_PLAN_STARTER,
   PAYSTACK_PLAN_GROWTH: process.env.PAYSTACK_PLAN_GROWTH,
   PAYSTACK_PLAN_ENTERPRISE: process.env.PAYSTACK_PLAN_ENTERPRISE,
+  PAYSTACK_PLAN_MICRO_ANNUAL: process.env.PAYSTACK_PLAN_MICRO_ANNUAL,
+  PAYSTACK_PLAN_STARTER_ANNUAL: process.env.PAYSTACK_PLAN_STARTER_ANNUAL,
+  PAYSTACK_PLAN_GROWTH_ANNUAL: process.env.PAYSTACK_PLAN_GROWTH_ANNUAL,
+  PAYSTACK_PLAN_ENTERPRISE_ANNUAL: process.env.PAYSTACK_PLAN_ENTERPRISE_ANNUAL,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
   ADMIN_API_KEY: process.env.ADMIN_API_KEY,

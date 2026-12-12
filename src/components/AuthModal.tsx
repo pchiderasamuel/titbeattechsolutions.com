@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import styles from './CheckoutModal.module.css';
 
-interface Props { mode: 'login' | 'signup' | null; onClose: () => void; onSwitchToCheckout: (plan: string) => void; }
+interface Props { mode: 'login' | 'signup' | null; onClose: () => void; }
 
-export default function AuthModal({ mode, onClose, onSwitchToCheckout }: Props) {
+export default function AuthModal({ mode, onClose }: Props) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -46,9 +46,9 @@ export default function AuthModal({ mode, onClose, onSwitchToCheckout }: Props) 
       } else {
         if (data.details && Array.isArray(data.details)) {
           const errMap: Record<string, string> = {};
-          data.details.forEach((issue: any) => {
+          data.details.forEach((issue: { path?: (string | number)[]; message?: string }) => {
             const field = issue.path?.[0];
-            if (field) errMap[field] = issue.message;
+            if (field && issue.message) errMap[String(field)] = issue.message;
           });
           setFieldErrors(errMap);
           setError(data.error || 'Please check the highlighted fields below.');
@@ -67,9 +67,9 @@ export default function AuthModal({ mode, onClose, onSwitchToCheckout }: Props) 
     <div className={styles.overlay} onClick={e => e.target === e.currentTarget && onClose()}>
       <div className={styles.modal} style={{ gridTemplateColumns: '1fr', maxWidth: 480 }}>
         <div className={styles.form}>
-          <button className={styles.close} onClick={onClose}>×</button>
+          <button type="button" aria-label="Close modal" className={styles.close} onClick={onClose}>×</button>
           <h3 style={{ marginBottom: '1.5rem' }}>Welcome to TitbeatTech</h3>
-          <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Start your free 7-day trial. No credit card required. T&C applies.</p>
+          <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Complete your school registration below. First-term money-back guarantee. T&amp;C applies.</p>
             <form key="signup-form" onSubmit={handleSignup}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className={styles.field}>
@@ -127,7 +127,7 @@ export default function AuthModal({ mode, onClose, onSwitchToCheckout }: Props) 
               </div>
               {error && <p className={styles.error}>{error}</p>}
               <button type="submit" className={styles.submit} disabled={loading}>
-                {loading ? 'Processing…' : 'Start Free Trial'}
+                {loading ? 'Processing…' : 'Proceed to Checkout'}
               </button>
             </form>
         </div>

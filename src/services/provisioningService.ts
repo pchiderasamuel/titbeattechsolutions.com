@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { sendWelcomeEmail, sendPaymentFailedEmail } from '@/lib/email';
 import { PLAN_CODE_TO_TIER } from '@/lib/paystack';
@@ -14,15 +15,24 @@ function generateTempPassword(): string {
   const symbols = '@#!$%';
   const all     = upper + lower + digits + symbols;
 
-  const rand = (chars: string) => chars[Math.floor(Math.random() * chars.length)];
+  const rand = (chars: string) => chars[crypto.randomInt(chars.length)];
 
   // Guarantee at least one of each required class
-  const guaranteed = [rand(upper), rand(lower), rand(digits), rand(symbols)];
-  const rest = Array.from({ length: 8 }, () => rand(all));
+  const chars = [
+    rand(upper),
+    rand(lower),
+    rand(digits),
+    rand(symbols),
+    ...Array.from({ length: 8 }, () => rand(all)),
+  ];
 
-  return [...guaranteed, ...rest]
-    .sort(() => Math.random() - 0.5)
-    .join('');
+  // Cryptographically secure Fisher-Yates shuffle
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+
+  return chars.join('');
 }
 
 /** ─────────────────────────────────────────────────────────────────

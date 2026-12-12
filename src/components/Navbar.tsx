@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import styles from './Navbar.module.css';
 import { env } from '@/lib/env';
@@ -55,12 +56,12 @@ export default function Navbar({ onSignup, onLogin }: { onSignup?: () => void; o
   return (
     <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`} ref={navRef}>
       <div className={styles.inner}>
-        <a href="#" className={styles.logo} style={{ textDecoration: 'none' }}>
-          <img src="/tbt-logo.png" alt="TitbeatTech Solutions Logo" style={{ height: '36px', width: 'auto' }} />
-          <span style={{ fontSize: '1.1rem', color: '#4472C4', fontWeight: 900, letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
+        <Link href="/" className={styles.logo} style={{ textDecoration: 'none' }}>
+          <img src="/tbt-logo.png" alt="TitbeatTech Solutions Logo" style={{ height: '32px', width: 'auto', flexShrink: 0 }} decoding="async" />
+          <span style={{ fontSize: 'clamp(0.8rem, 3.4vw, 1.1rem)', color: '#4472C4', fontWeight: 900, letterSpacing: '0.4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             TITBEATTECH SOLUTIONS
           </span>
-        </a>
+        </Link>
         <button
           className={`${styles.hamburger} ${menuOpen ? styles.open : ''}`}
           aria-label="Toggle menu"
@@ -73,9 +74,9 @@ export default function Navbar({ onSignup, onLogin }: { onSignup?: () => void; o
         <ul className={`${styles.links} ${menuOpen ? styles.active : ''}`}>
           {links.map((l) => (
             <li key={l}>
-              <a href={`#${l.toLowerCase()}`} onClick={() => setMenuOpen(false)}>
+              <Link href={`/#${l.toLowerCase()}`} onClick={() => setMenuOpen(false)}>
                 {l}
-              </a>
+              </Link>
             </li>
           ))}
           <li className={styles.mobileCta}>

@@ -5,15 +5,15 @@ import { rateLimit } from '@/lib/rateLimit';
 import { env } from '@/lib/env';
 
 const checkoutSchema = z.object({
-  schoolName:  z.string().min(3, 'School name must be at least 3 characters'),
-  adminName:   z.string().min(2, 'Admin name must be at least 2 characters'),
-  adminEmail:  z.string().email('Invalid email address'),
+  schoolName:  z.string().trim().min(3, 'School name must be at least 3 characters'),
+  adminName:   z.string().trim().min(2, 'Admin name must be at least 2 characters'),
+  adminEmail:  z.string().trim().email('Invalid email address'),
   plan:        z.enum(['micro', 'starter', 'growth', 'enterprise']),
   isAnnual:    z.boolean().optional(),
-  country:     z.string().optional(),
-  state:       z.string().optional(),
-  lga:         z.string().optional(),
-  address:     z.string().optional(),
+  country:     z.string().trim().min(2, 'Country is required'),
+  state:       z.string().trim().min(2, 'State is required'),
+  lga:         z.string().trim().min(2, 'LGA is required'),
+  address:     z.string().trim().min(3, 'Address is required'),
 });
 
 const PLAN_BASE_PRICES: Record<string, number> = {
@@ -53,8 +53,9 @@ export async function POST(req: NextRequest) {
 
     const planCode = isAnnual ? ANNUAL_PLAN_CODES[plan] : PLAN_CODES[plan];
     if (!planCode) {
+      console.error(`[checkout] Missing Paystack plan code for "${plan}" (${isAnnual ? 'Annual' : 'Termly'})`);
       return NextResponse.json(
-        { error: `Plan code for "${plan}" (${isAnnual ? 'Annual' : 'Termly'}) is not configured in .env.local` },
+        { error: 'Selected plan is currently unavailable. Please contact support at titbeattechsolutions@gmail.com.' },
         { status: 400 }
       );
     }
